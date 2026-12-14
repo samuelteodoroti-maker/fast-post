@@ -1,0 +1,10 @@
+{
+  "name": "fast-post",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ferramentas/servir.js",
+    "test": "node --test testes/*.test.js"
+  }
+}

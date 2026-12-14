@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fast Post: artes de Instagram para igrejas</title>
+<meta name="description" content="Escreva o básico do culto e receba a arte pronta para o feed, os Stories e o WhatsApp, com a logo e as cores da sua igreja.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Fast Post">
+<meta property="og:description" content="A arte do culto pronta, com a cara da sua igreja.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="icones/marca.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script src="js/tema.js"></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="barra">
+  <h1 class="marca"><img src="icones/marca.svg" alt="" width="32" height="32">Fast Post</h1>
+  <button class="tema-bt" id="tema" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="lua" d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/><g class="sol"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></g></svg></button>
+  <button class="igreja-bt" id="abrirIgreja" type="button"><span class="amostra" id="amostra" aria-hidden="true"><i></i><i></i></span><span id="nomeIgreja">Cadastrar igreja</span></button>
+</header>
+
+<main class="app">
+  <section class="palco" aria-label="Prévia da arte">
+    <div class="formatos" id="formatos" role="group" aria-label="Formato"></div>
+    <div class="moldura"><canvas id="previa" role="img" aria-label="Prévia da arte"></canvas></div>
+  </section>
+
+  <section class="painel" aria-label="Conteúdo da arte">
+    <div class="tipos" id="tipos" role="group" aria-label="Tipo de arte"></div>
+
+    <form class="rapido" id="rapido">
+      <label for="frase">Escreva em uma frase</label>
+      <div class="linha"><input id="frase" type="text" autocomplete="off" enterkeyhint="done" placeholder="Culto de jovens, sábado, 19h30, pregador João"><button type="submit" class="bt">Preencher</button></div>
+    </form>
+
+    <form id="campos" class="campos" autocomplete="off"></form>
+
+    <fieldset class="estilos"><legend>Estilo</legend><div id="estilos" class="grade"></div></fieldset>
+
+    <div class="tom"><span id="rotuloTom">Fundo da arte</span><div class="formatos" id="tons" role="group" aria-labelledby="rotuloTom"></div></div>
+
+    <div class="foto" id="blocoFoto" hidden>
+      <div class="linha"><label class="bt" for="foto">Escolher foto de fundo</label><input id="foto" class="so-leitor" type="file" accept="image/*"><button id="tirarFoto" class="bt liso" type="button" hidden>Remover foto</button></div>
+      <label id="focoRotulo" hidden>Posição da foto<input id="foco" type="range" min="0" max="100" value="50"></label>
+    </div>
+
+    <div class="legenda">
+      <div class="cabeca"><label for="legenda">Legenda</label><button id="refazer" class="bt liso" type="button" hidden>Voltar à sugestão</button></div>
+      <textarea id="legenda" rows="9"></textarea>
+      <button id="copiar" class="bt" type="button">Copiar legenda</button>
+    </div>
+  </section>
+</main>
+
+<div class="acoes">
+  <button id="todos" class="bt" type="button">Baixar os 3 formatos</button>
+  <button id="compartilhar" class="bt" type="button" hidden>Compartilhar</button>
+  <button id="baixar" class="bt forte" type="button">Baixar arte</button>
+</div>
+
+<dialog id="dlgIgreja" aria-labelledby="dlgTitulo">
+  <form id="formIgreja" method="dialog" novalidate>
+    <h2 id="dlgTitulo">Sua igreja</h2>
+    <p>Você preenche uma vez e todas as artes saem com a sua cara. Fica salvo só neste aparelho.</p>
+    <label>Nome da igreja<input name="nome" type="text" required maxlength="60" autocomplete="organization"></label>
+    <label>Instagram<input name="arroba" type="text" maxlength="60" placeholder="@suaigreja" autocapitalize="none" spellcheck="false"></label>
+    <label>Endereço<input name="endereco" type="text" maxlength="90" placeholder="Rua das Flores, 120, Centro"></label>
+    <div class="logo-campo"><span class="logo-prev" id="logoPrev">Sem logo</span><div><label class="bt" for="logo">Escolher logo</label><input id="logo" class="so-leitor" type="file" accept="image/*"><button id="tirarLogo" class="bt liso" type="button" hidden>Remover</button></div></div>
+    <fieldset class="cores"><legend>Cores</legend>
+      <div id="paletas" class="paletas"></div>
+      <div class="par"><label>Principal<input name="cor1" type="color"></label><label>Destaque<input name="cor2" type="color"></label></div>
+    </fieldset>
+    <p class="erro" id="erroIgreja" role="alert"></p>
+    <div class="rodape-dlg"><button type="button" class="bt liso" id="cancelar">Cancelar</button><button type="submit" class="bt forte">Salvar igreja</button></div>
+  </form>
+</dialog>
+<div id="aviso" class="toast" role="status"></div>
+<noscript>O Fast Post precisa do JavaScript ligado para montar as artes.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
