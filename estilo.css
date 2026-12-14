@@ -9,7 +9,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;font:400 16px/1.45 Archivo,system-ui,sans-serif;color:var(--tinta);background:var(--papel)}
 h1,h2,p,fieldset{margin:0}
 fieldset{border:0;padding:0;min-width:0}
-button,input,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--marca);outline-offset:2px}
 .so-leitor{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 label:has(+.so-leitor:focus-visible){outline:3px solid var(--marca);outline-offset:2px}
@@ -34,7 +34,7 @@ label:has(+.so-leitor:focus-visible){outline:3px solid var(--marca);outline-offs
 @media(hover:hover){.bt:hover,.igreja-bt:hover,.tema-bt:hover{background:var(--toque)}.bt.forte:hover{background:var(--acao2)}}
 
 label{font-weight:600;font-size:15px}
-input[type=text],input[type=date],input[type=time],textarea{display:block;width:100%;min-height:46px;margin-top:5px;padding:10px 12px;border:1px solid var(--borda);border-radius:var(--raio);background:var(--papel);font-weight:400;font-size:16px}
+input[type=text],input[type=date],input[type=time],select,textarea{display:block;width:100%;min-height:46px;margin-top:5px;padding:10px 12px;border:1px solid var(--borda);border-radius:var(--raio);background:var(--papel);font-weight:400;font-size:16px}
 textarea{resize:vertical;line-height:1.45}
 ::placeholder{color:var(--dica);opacity:1}
 
@@ -44,6 +44,7 @@ textarea{resize:vertical;line-height:1.45}
 .tipos [aria-pressed=true]{color:var(--tinta);border-color:var(--marca)}
 .tipos button:focus-visible{outline-offset:-3px}
 
+.painel,.foto .linha,.logo-campo>div{position:relative}
 .painel{display:grid;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);gap:26px;padding:0 20px 120px;align-content:start;min-width:0}
 .linha{display:flex;gap:8px;align-items:end}
 .linha input{flex:1;min-width:0}
@@ -52,12 +53,26 @@ textarea{resize:vertical;line-height:1.45}
 .campos label.meia{grid-column:auto}
 .campos small{display:block;margin-top:4px;font-weight:400;color:var(--suave);font-size:14px}
 legend{padding:0;font-weight:600;font-size:15px}
-.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.grade{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:10px;margin-top:8px}
 .grade button{padding:0;border:0;background:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--suave)}
 .grade canvas{display:block;width:100%;height:auto;margin-bottom:7px;border-radius:6px;outline:1px solid rgba(23,33,43,.14);outline-offset:-1px}
 .grade [aria-pressed=true]{color:var(--tinta)}
 .grade [aria-pressed=true] canvas{outline:3px solid var(--marca);outline-offset:2px}
-.foto{display:grid;gap:12px}
+.foto{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.rotulo{font-weight:600;font-size:15px;margin-bottom:-6px}
+.foto .linha input{margin:0}
+.fichas{display:flex;flex-wrap:wrap;gap:8px}
+.fichas button{min-height:38px;padding:0 13px;border:1px solid var(--linha);border-radius:19px;background:none;font-size:14px;font-weight:600;cursor:pointer}
+.fichas [aria-pressed=true]{border-color:var(--marca);box-shadow:inset 0 0 0 1px var(--marca)}
+.estado{font-size:14px;color:var(--suave)}
+.estado:empty,.resultados:empty{display:none}
+.resultados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;grid-auto-rows:max-content;max-height:330px;overflow-y:auto;padding:4px}
+.resultados button{padding:0;border:0;border-radius:8px;background:var(--trilho);overflow:hidden;cursor:pointer}
+.resultados img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.resultados [aria-pressed=true]{outline:3px solid var(--marca);outline-offset:1px}
+.nicho{padding-bottom:22px!important}
+.nichos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nichos .bt{min-height:60px;white-space:normal;line-height:1.25}
 .foto input[type=range]{display:block;width:100%;height:32px;accent-color:var(--marca)}
 .legenda{display:grid;gap:8px}
 .cabeca{display:flex;justify-content:space-between;align-items:center;min-height:30px}

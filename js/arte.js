@@ -6,7 +6,9 @@ export const FORMATOS = {
   stories: { nome: 'Stories', w: 1080, h: 1920, topo: 250, base: 290 }, // áreas cobertas pelo Instagram
   quadrado: { nome: 'WhatsApp', w: 1080, h: 1080, topo: 70, base: 62 },
 };
-export const ESTILOS = [['cartaz', 'Cartaz'], ['foto', 'Foto'], ['arco', 'Arco'], ['vitral', 'Vitral']];
+export const ESTILOS = [['cartaz', 'Cartaz'], ['foto', 'Foto'], ['metade', 'Metade'], ['arco', 'Arco'], ['vitral', 'Vitral']];
+/** O vitral só combina com igreja. */
+export const estilosDe = (nicho) => ESTILOS.filter(([k]) => k !== 'vitral' || nicho === 'igreja');
 const ASSINATURA = 'feito no Fast Post';
 
 /* cores */
@@ -101,8 +103,9 @@ function rodape(ctx, p, x, yBase, w, cor, al = 'left') {
   const txt = [p.igreja.arroba, ASSINATURA].filter(Boolean).join('   ·   ');
   const a = ajustar(ctx, txt, { fonte: ARCHIVO(500), max: 24, min: 18, linhas: 1, w });
   y -= altura(a); ctx.globalAlpha = 0.78; escrever(ctx, a, x, y, w, cor, al); ctx.globalAlpha = 1;
-  if (p.igreja.endereco && !p.c.fatos.includes(p.igreja.endereco) && ['culto', 'agenda', 'aviso'].includes(p.tipo) && !p.temLocal) {
-    const b = ajustar(ctx, p.igreja.endereco, { fonte: ARCHIVO(500), max: 28, min: 21, linhas: 2, w, lh: 1.2 });
+  const contato = [!p.temLocal && p.igreja.endereco, p.igreja.fone && `WhatsApp ${p.igreja.fone}`].filter(Boolean).join('   ·   ');
+  if (contato && !['versiculo', 'aniversario'].includes(p.tipo)) {
+    const b = ajustar(ctx, contato, { fonte: ARCHIVO(500), max: 28, min: 21, linhas: 2, w, lh: 1.2 });
     y -= altura(b) + 8; escrever(ctx, b, x, y, w, cor, al);
   }
   return y;
@@ -113,16 +116,21 @@ function blocoFatos(ctx, p, w, e, k = 1) {
   const { quando, hora, fatos } = p.c, blocos = [];
   const meio = e.al === 'center';
   if (hora || quando) {
-    const bh = hora && ajustar(ctx, hora, { fonte: e.fonteHora, max: e.maxHora * k, min: 56, lh: 0.95, linhas: 1, w: w * 0.5 });
+    const bh = hora && ajustar(ctx, hora, { fonte: e.fonteHora, max: e.maxHora * k, min: 56, lh: 0.95, linhas: 1, w: w * (p.c.valor ? (quando ? 0.66 : 1) : 0.5) });
     ctx.font = bh ? bh.fonte(bh.s) : ''; const lw = bh ? ctx.measureText(bh.ls[0]).width : 0;
     const vao = bh ? 34 : 0;
-    const bq = quando && ajustar(ctx, quando.replace(', ', ',\n'), { fonte: ARCHIVO(700), max: 46 * k, min: 27, linhas: 2, lh: 1.12, w: w - lw - vao });
+    const bq = quando && ajustar(ctx, (p.c.valor ? quando.replace(',', '') : quando.replace(', ', ',\n')), { fonte: ARCHIVO(700), max: 46 * k, min: 27, linhas: 2, lh: 1.12, w: w - lw - vao });
+    const risco = p.c.valor && bq;
     let qw = 0; if (bq) { ctx.font = bq.fonte(bq.s); qw = Math.max(...bq.ls.map((l) => ctx.measureText(l).width)); }
     const h = Math.max(bh ? altura(bh) : 0, bq ? altura(bq) : 0);
     blocos.push({ h, d: (x, y) => {
       const ini = meio ? x + (w - lw - (bq ? vao + qw : 0)) / 2 : x;
       if (bh) escrever(ctx, bh, ini, y + (h - altura(bh)) / 2, lw, e.corHora);
       if (bq) escrever(ctx, bq, ini + lw + vao, y + (h - altura(bq)) / 2, qw, e.cor);
+      if (risco) { // risca o preço antigo
+        ctx.font = bq.fonte(bq.s); const l = bq.ls.length - 1, ry = y + (h - altura(bq)) / 2 + (l + 0.5) * bq.s * bq.lh + bq.s * 0.03;
+        ctx.fillRect(ini + lw + vao - 4, ry, ctx.measureText(bq.ls[l]).width + 8, Math.max(3, bq.s * 0.08));
+      }
     } });
   }
   for (const f of (fatos || []).filter(Boolean)) {
@@ -134,19 +142,19 @@ function blocoFatos(ctx, p, w, e, k = 1) {
 function blocoLista(ctx, p, w, hMax, e) {
   const itens = p.c.lista;
   if (!itens.length) return { h: 0, d() {} };
-  const uma = medirLista(ctx, itens, w, hMax, e, 1);
+  const uma = medirLista(ctx, p, itens, w, hMax, e, 1);
   if (itens.length < 7) return uma;
-  const duas = medirLista(ctx, itens, w, hMax, e, 2);
+  const duas = medirLista(ctx, p, itens, w, hMax, e, 2);
   return duas.s > uma.s * 1.12 ? duas : uma;
 }
-function medirLista(ctx, itens, wTotal, hMax, e, cols) {
+function medirLista(ctx, p, itens, wTotal, hMax, e, cols) {
   const n = Math.ceil(itens.length / cols), vao = cols > 1 ? 44 : 0, w = (wTotal - vao) / cols;
-  const meio = e.al === 'center' && cols === 1, rotulo = itens.some((i) => i.a);
+  const tab = p.c.tabela, meio = e.al === 'center' && cols === 1 && !tab, rotulo = itens.some((i) => i.a);
   const larg = (peso, s, t) => { ctx.font = ARCHIVO(peso)(s); return ctx.measureText(t).width; };
   let s = Math.min(n <= 5 ? 58 : 50, hMax / n / 1.45), wa = 0;
   for (; s > 22; s -= 1) {
-    wa = rotulo && !meio ? Math.min(w * 0.44, Math.max(...itens.map((i) => larg(700, s, i.a))) + s * 0.6) : 0;
-    if (itens.every((i) => (meio ? larg(700, s, [i.a, i.b].filter(Boolean).join('  ')) <= w : (!i.a || larg(700, s, i.a) <= wa - s * 0.3) && larg(i.a ? 500 : 700, s, i.b) <= w - wa))) break;
+    wa = rotulo && !meio ? Math.min(w * (tab ? 0.72 : 0.44), Math.max(...itens.map((i) => larg(700, s, i.a))) + s * 0.6) : 0;
+    if (itens.every((i) => (meio ? larg(700, s, [i.a, i.b].filter(Boolean).join('  ')) <= w : (!i.a || larg(700, s, i.a) <= wa - s * 0.3) && larg(i.a && !tab ? 500 : 700, s, i.b) <= w - wa))) break;
   }
   const linha = Math.min(s * 1.75, hMax / n);
   const item = (it, x, my) => {
@@ -158,9 +166,10 @@ function medirLista(ctx, itens, wTotal, hMax, e, cols) {
       ctx.fillStyle = e.cor; ctx.fillText(comA ? t.slice(it.a.length + 2) : t, ini + la, my);
       return;
     }
-    if (it.a) { ctx.fillStyle = e.corHora; ctx.fillText(encurtar(ctx, it.a, wa - s * 0.3), x, my); }
-    ctx.font = ARCHIVO(it.a ? 500 : 700)(s); ctx.fillStyle = e.cor;
-    ctx.fillText(encurtar(ctx, it.b, w - wa), x + wa, my);
+    if (it.a) { ctx.fillStyle = tab ? e.cor : e.corHora; ctx.fillText(encurtar(ctx, it.a, wa - s * 0.3), x, my); }
+    ctx.font = ARCHIVO(it.a && !tab ? 500 : 700)(s); ctx.fillStyle = tab && it.a ? e.corHora : e.cor;
+    const tb = encurtar(ctx, it.b, it.a ? w - wa : w);
+    ctx.fillText(tb, tab && it.a ? x + w - ctx.measureText(tb).width : x + (it.a || !tab ? wa : 0), my);
   };
   return { s, h: linha * n, d: (x, y) => itens.forEach((it, i) => {
     const l = i % n, cx = x + Math.floor(i / n) * (w + vao);
@@ -194,6 +203,19 @@ function empilhar(ctx, p, cx, e) {
   // No cartaz os fatos ficam presos no pé da caixa; nos outros seguem o texto.
   if (fatos.h) fatos.d(x, e.valign === 'topo' ? y + h - fatos.h : cy);
   return cy;
+}
+
+/** Ladrilhos de quartos de círculo nas cores da marca, sempre no mesmo desenho. */
+function mosaico(ctx, w, h, cores) {
+  const n = 5, t = w / n;
+  for (let l = 0; l * t < h; l++) for (let c = 0; c < n; c++) {
+    const k = (c * 7 + l * 5 + c * l * 3) % 12, x = c * t, y = l * t, q = k % 4;
+    ctx.fillStyle = cores[(k + l) % cores.length]; ctx.fillRect(x, y, t + 1, t + 1);
+    ctx.fillStyle = cores[(k + l + 2) % cores.length]; ctx.beginPath();
+    if (k % 3 === 0) ctx.arc(x + t / 2, y + t / 2, t * 0.36, 0, 7);
+    else { const cx = x + (q % 2 ? t : 0), cy = y + (q > 1 ? t : 0); ctx.moveTo(cx, cy); ctx.arc(cx, cy, t, [0, Math.PI / 2, -Math.PI / 2, Math.PI][q], [0, Math.PI / 2, -Math.PI / 2, Math.PI][q] + Math.PI / 2); }
+    ctx.fill();
+  }
 }
 
 /* estilos */
@@ -258,7 +280,8 @@ const estilos = {
     empilhar(ctx, p, { x: m + 74, y, w: w - 148, h: y1 - 54 - y }, { ...st, semFatos: true });
     if (ft.h) ft.d(80, y1 + 36);
   },
-  vitral(ctx, p, f) {
+  metade(ctx, p, f) { estilos.vitral(ctx, p, f, true); },
+  vitral(ctx, p, f, metade = false) {
     const { cor1, cor2 } = p.igreja, esc = tons(cor1, 'escuro').fundo, { fundo, tinta } = tons(cor1, p.tom);
     const letras = [p.c.titulo, p.c.sub, ...p.c.fatos].join('').length;
     const denso = p.c.lista.length > 0 || p.c.citacao || letras > 110, quad = f.h < 1200;
@@ -267,6 +290,9 @@ const estilos = {
     const vidros = [cor1, mistura(cor1, '#ffffff', 0.28), cor2, mistura(cor1, '#000000', 0.3), mistura(cor2, '#ffffff', 0.4), mistura(cor1, cor2, 0.45), mistura(cor1, '#ffffff', 0.55)];
     const X = f.w / 2, Y = alt * 0.5, R = f.w * 0.64;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, f.w, alt); ctx.clip();
+    if (metade && p.foto) cobrir(ctx, p.foto, 0, 0, f.w, alt, p.foco);
+    else if (metade) mosaico(ctx, f.w, alt, vidros);
+    else {
     ctx.lineWidth = 8; ctx.strokeStyle = esc; ctx.lineJoin = 'round';
     const aneis = [[0.17, 0.4, 12, 2], [0.4, 0.5, 24, 3], [0.5, 0.82, 12, 1], [0.82, 0.94, 36, 4], [0.94, 1.5, 24, 5]];
     for (const [a, b, n, k] of aneis) for (let i = 0; i < n; i++) {
@@ -278,16 +304,18 @@ const estilos = {
     ctx.fillStyle = vidros[4]; ctx.beginPath(); ctx.arc(X, Y, R * 0.17, 0, 7); ctx.fill(); ctx.stroke();
     const luz = ctx.createRadialGradient(X, Y, 0, X, Y, R); luz.addColorStop(0, 'rgba(255,255,255,.30)'); luz.addColorStop(0.5, 'rgba(255,255,255,0)'); luz.addColorStop(1, alfa(esc, 0.6));
     ctx.fillStyle = luz; ctx.fillRect(0, 0, f.w, alt);
+    }
     ctx.restore();
-    if (p.logo) selo(ctx, p.logo, X, Y, R * 0.15);
+    if (p.logo && !metade) selo(ctx, p.logo, X, Y, R * 0.15);
     ctx.fillStyle = cor2; ctx.fillRect(0, alt, f.w, 10);
     const x = 80, w = f.w - 160, dest = legivel(cor2, fundo, 3.5, tinta);
-    const b = ajustar(ctx, p.igreja.nome, { fonte: ARCHIVO(700), max: 34, min: 24, linhas: 1, w });
-    const y = escrever(ctx, b, x, alt + 46, w, dest) + 22;
+    let y;
+    if (metade && p.logo) y = cabecalho(ctx, p, x, alt + 44, w, tinta) + 26;
+    else { const b = ajustar(ctx, p.igreja.nome, { fonte: ARCHIVO(700), max: 34, min: 24, linhas: 1, w }); y = escrever(ctx, b, x, alt + 46, w, dest) + 22; }
     const pe = rodape(ctx, p, x, f.h - f.base, w, tinta) - 32;
     empilhar(ctx, p, { x, y, w, h: pe - y }, {
-      fonteTitulo: SERIFA, maxTitulo: 128, maxTituloLista: 92, lhTitulo: 1.06, corTitulo: tinta, cor: tinta, corHora: dest,
-      fonteHora: SERIFA, maxHora: 108, al: 'left', valign: 'meio', maxCitacao: 84, lhCitacao: 1.2, vao: 28,
+      fonteTitulo: metade ? ARCHIVO(800) : SERIFA, maxTitulo: 128, maxTituloLista: 92, lhTitulo: 1.06, corTitulo: tinta, cor: tinta, corHora: dest,
+      fonteHora: metade ? ARCHIVO(800) : SERIFA, maxHora: 108, al: 'left', valign: 'meio', maxCitacao: 84, lhCitacao: 1.2, vao: 28,
     });
   },
 };
@@ -299,5 +327,5 @@ export function desenhar(canvas, { tipo, campos, estilo, formato, igreja, logo =
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.setTransform(e, 0, 0, e, 0, 0);
-  estilos[estilo](ctx, { tipo, c: conteudo(tipo, campos), igreja: { ...igreja, nome: igreja.nome || 'Nome da sua igreja' }, logo, foto, foco, tom, temLocal: !!campos.local }, f);
+  estilos[estilo](ctx, { tipo, c: conteudo(tipo, campos), igreja: { ...igreja, nome: igreja.nome || 'Seu nome aqui' }, logo, foto, foco, tom, temLocal: !!campos.local }, f);
 }

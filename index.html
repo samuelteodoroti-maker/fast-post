@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fast Post: artes de Instagram para igrejas</title>
-<meta name="description" content="Escreva o básico do culto e receba a arte pronta para o feed, os Stories e o WhatsApp, com a logo e as cores da sua igreja.">
+<title>Fast Post: posts prontos para o seu negócio ou igreja</title>
+<meta name="description" content="Escreva uma frase e receba a arte pronta para o feed, os Stories e o WhatsApp, com a sua logo e as suas cores.">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Fast Post">
-<meta property="og:description" content="A arte do culto pronta, com a cara da sua igreja.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta property="og:description" content="Escreva uma frase e a arte sai pronta, com a sua cara.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data: https://api.openverse.org; connect-src 'self' https://api.openverse.org; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <link rel="icon" href="icones/marca.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <link rel="manifest" href="app.webmanifest">
@@ -20,7 +20,7 @@
 <header class="barra">
   <h1 class="marca"><img src="icones/marca.svg" alt="" width="32" height="32">Fast Post</h1>
   <button class="tema-bt" id="tema" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="lua" d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/><g class="sol"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></g></svg></button>
-  <button class="igreja-bt" id="abrirIgreja" type="button"><span class="amostra" id="amostra" aria-hidden="true"><i></i><i></i></span><span id="nomeIgreja">Cadastrar igreja</span></button>
+  <button class="igreja-bt" id="abrirIgreja" type="button"><span class="amostra" id="amostra" aria-hidden="true"><i></i><i></i></span><span id="nomeIgreja">Criar perfil</span></button>
 </header>
 
 <main class="app">
@@ -34,7 +34,7 @@
 
     <form class="rapido" id="rapido">
       <label for="frase">Escreva em uma frase</label>
-      <div class="linha"><input id="frase" type="text" autocomplete="off" enterkeyhint="done" placeholder="Culto de jovens, sábado, 19h30, pregador João"><button type="submit" class="bt">Preencher</button></div>
+      <div class="linha"><input id="frase" type="text" autocomplete="off" enterkeyhint="done"><button type="submit" class="bt">Preencher</button></div>
     </form>
 
     <form id="campos" class="campos" autocomplete="off"></form>
@@ -43,8 +43,13 @@
 
     <div class="tom"><span id="rotuloTom">Fundo da arte</span><div class="formatos" id="tons" role="group" aria-labelledby="rotuloTom"></div></div>
 
-    <div class="foto" id="blocoFoto" hidden>
-      <div class="linha"><label class="bt" for="foto">Escolher foto de fundo</label><input id="foto" class="so-leitor" type="file" accept="image/*"><button id="tirarFoto" class="bt liso" type="button" hidden>Remover foto</button></div>
+    <div class="foto" role="group" aria-labelledby="rotuloFoto">
+      <span class="rotulo" id="rotuloFoto">Foto de fundo</span>
+      <form class="linha" id="buscar" role="search"><input id="termo" type="text" aria-label="Pesquisar foto" placeholder="Pesquisar: café, flores, praia" maxlength="60" autocomplete="off" enterkeyhint="search"><button type="submit" class="bt">Pesquisar</button></form>
+      <div id="sugestoes" class="fichas" role="group" aria-label="Sugestões de busca"></div>
+      <p id="estadoBusca" class="estado" role="status"></p>
+      <div id="resultados" class="resultados"></div>
+      <div class="linha"><label class="bt" for="foto">Usar foto minha</label><input id="foto" class="so-leitor" type="file" accept="image/*"><button id="tirarFoto" class="bt liso" type="button" hidden>Remover foto</button></div>
       <label id="focoRotulo" hidden>Posição da foto<input id="foco" type="range" min="0" max="100" value="50"></label>
     </div>
 
@@ -64,10 +69,12 @@
 
 <dialog id="dlgIgreja" aria-labelledby="dlgTitulo">
   <form id="formIgreja" method="dialog" novalidate>
-    <h2 id="dlgTitulo">Sua igreja</h2>
+    <h2 id="dlgTitulo">Seu negócio</h2>
     <p>Você preenche uma vez e todas as artes saem com a sua cara. Fica salvo só neste aparelho.</p>
-    <label>Nome da igreja<input name="nome" type="text" required maxlength="60" autocomplete="organization"></label>
-    <label>Instagram<input name="arroba" type="text" maxlength="60" placeholder="@suaigreja" autocapitalize="none" spellcheck="false"></label>
+    <label>Ramo<select name="nicho"></select></label>
+    <label><span id="rotuloNome">Nome do negócio</span><input name="nome" type="text" required maxlength="60" autocomplete="organization"></label>
+    <label>Instagram<input name="arroba" type="text" maxlength="60" placeholder="@seuperfil" autocapitalize="none" spellcheck="false"></label>
+    <label>WhatsApp (se quiser mostrar)<input name="fone" type="text" inputmode="tel" maxlength="20" placeholder="(21) 99999-0000" autocomplete="tel"></label>
     <label>Endereço<input name="endereco" type="text" maxlength="90" placeholder="Rua das Flores, 120, Centro"></label>
     <div class="logo-campo"><span class="logo-prev" id="logoPrev">Sem logo</span><div><label class="bt" for="logo">Escolher logo</label><input id="logo" class="so-leitor" type="file" accept="image/*"><button id="tirarLogo" class="bt liso" type="button" hidden>Remover</button></div></div>
     <fieldset class="cores"><legend>Cores</legend>
@@ -75,7 +82,14 @@
       <div class="par"><label>Principal<input name="cor1" type="color"></label><label>Destaque<input name="cor2" type="color"></label></div>
     </fieldset>
     <p class="erro" id="erroIgreja" role="alert"></p>
-    <div class="rodape-dlg"><button type="button" class="bt liso" id="cancelar">Cancelar</button><button type="submit" class="bt forte">Salvar igreja</button></div>
+    <div class="rodape-dlg"><button type="button" class="bt liso" id="cancelar">Cancelar</button><button type="submit" class="bt forte">Salvar perfil</button></div>
+  </form>
+</dialog>
+<dialog id="dlgNicho" aria-labelledby="nichoTitulo">
+  <form method="dialog" class="nicho">
+    <h2 id="nichoTitulo">O que você vai divulgar?</h2>
+    <p>Os modelos e as fotos mudam conforme o ramo. Dá para trocar depois.</p>
+    <div id="listaNichos" class="nichos"></div>
   </form>
 </dialog>
 <div id="aviso" class="toast" role="status"></div>

@@ -83,6 +83,37 @@ export function lerFrase(frase, hoje = new Date()) {
   return r;
 }
 
+/** "60" → "R$ 60"; "49,9" → "R$ 49,90"; "30%" → "30% OFF"; outro texto fica como está */
+export function preco(s) {
+  const t = (s || '').trim();
+  let m = /^(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:[,.](\d{1,2}))?(?:\s*reais)?$/i.exec(t);
+  if (m) return `R$ ${m[1].replace(/\./g, '').replace(/\B(?=(\d{3})+$)/g, '.')}${m[2] ? ',' + m[2].padEnd(2, '0') : ''}`;
+  m = /^(\d{1,3})\s*%(?:\s*(?:off|de desconto))?$/i.exec(t);
+  return m ? `${m[1]}% OFF` : t;
+}
+
+/** "Corte e barba, de 80 por 60, até sábado" → campos da promoção */
+export function lerPromocao(frase, hoje = new Date()) {
+  const r = {}, sobra = [], V = '((?:\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:,\\d{1,2})?)', C = '(?:r\\$\\s*)?';
+  const deJa = new RegExp(`(^|\\s)de\\s+${C}${V}\\s*(?:reais\\s+)?por\\s+(?:apenas\\s+|só\\s+)?${C}${V}(?:\\s*reais)?(?=\\s|$)`, 'i');
+  const so = new RegExp(`(^|\\s)(?:(?:por|a)\\s+(?:apenas\\s+|só\\s+)?${C}${V}(?:\\s*reais)?|r\\$\\s*${V})(?=\\s|$)`, 'i');
+  for (let parte of frase.split(/[;\n]+|,(?!\d{1,2}(?!\d|\s*[/h:%]))/).map((p) => p.trim()).filter(Boolean)) {
+    let m;
+    if (!r.data && (m = /(^|\s)(?:v[aá]lido\s+)?(?:s[oó]\s+)?at[eé]\s+(.+)$/i.exec(parte))) {
+      const d = acharData(semAcento(m[2]), hoje);
+      if (d) { r.data = d; parte = parte.slice(0, m.index).trim(); }
+    }
+    if ((m = deJa.exec(parte))) { r.precoAntes = m[2]; r.preco = m[3]; parte = parte.replace(deJa, ' '); }
+    else if (!r.preco && (m = so.exec(parte))) { r.preco = m[2] || m[3]; parte = parte.replace(so, ' '); }
+    else if (!r.preco && (m = /(^|\s)(?:com\s+)?(\d{1,3})\s*%(?:\s*(?:off|de desconto))?/i.exec(parte))) { r.preco = `${m[2]}%`; parte = parte.replace(m[0], ' '); }
+    parte = parte.replace(/\s+/g, ' ').trim();
+    if (!parte) continue;
+    if (r.titulo === undefined) r.titulo = maiuscula(parte); else sobra.push(maiuscula(parte));
+  }
+  if (sobra.length) r.texto = sobra.join(', ');
+  return r;
+}
+
 /** Uma linha por item. "Domingo 18h - Culto da família" → { a, b } */
 export function lerLista(texto) {
   return (texto || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 12).map((l) => {
@@ -99,15 +130,20 @@ export function conteudo(tipo, c) {
     case 'aviso': return { titulo: c.titulo, sub: c.texto, lista: [], quando, hora, fatos: [c.local] };
     case 'aniversario': return { titulo: c.titulo, sub: c.mensagem, lista: lerLista(c.lista), fatos: [] };
     case 'agenda': return { titulo: c.titulo, sub: '', lista: lerLista(c.lista), fatos: [] };
+    case 'tabela': return { titulo: c.titulo, sub: '', lista: lerLista(c.lista), tabela: true, fatos: [] };
+    case 'promocao': return { titulo: c.titulo, sub: c.texto, lista: [], hora: preco(c.preco), quando: c.precoAntes ? `Antes,\n${preco(c.precoAntes)}` : '', valor: true, fatos: [quando && `Válido até ${quando.toLowerCase()}`] };
     default: return { titulo: c.titulo, sub: c.tema, lista: [], quando, hora, fatos: [c.pessoa && `Com ${c.pessoa}`, c.local] };
   }
 }
 
-export function legenda(tipo, c, igreja) {
+export function legenda(tipo, c, igreja, nicho = { hashtag: 'igreja', convite: 'Esperamos por você!' }) {
+  const ehIgreja = nicho.hashtag === 'igreja';
   const x = conteudo(tipo, c);
   const l = [];
   const itens = x.lista.map((i) => (i.a ? `• ${i.a}: ${i.b}` : `• ${i.b}`));
   if (tipo === 'versiculo') l.push(x.titulo, c.referencia || '', '', 'Marque alguém que precisa ler isso hoje.');
+  else if (tipo === 'promocao') l.push(`${c.titulo || 'Promoção'} 🔥`, '', [x.hora && `${c.precoAntes ? `De ${preco(c.precoAntes)} por ` : ''}${x.hora}`, c.texto].filter(Boolean).join('\n'), x.fatos[0] ? `⏰ ${x.fatos[0]}` : '', '', nicho.convite);
+  else if (tipo === 'tabela') l.push(c.titulo || '', '', ...itens, '', nicho.convite);
   else if (tipo === 'aniversario') l.push(`${c.titulo || 'Feliz aniversário'}! 🎉`, '', ...itens, '', c.mensagem || '', 'Deixe aqui nos comentários a sua mensagem de carinho.');
   else if (tipo === 'agenda') l.push(`${c.titulo || 'Programação da semana'} 📅`, '', ...itens, '', 'Salve este post para não esquecer e venha estar com a gente!');
   else {
@@ -115,12 +151,13 @@ export function legenda(tipo, c, igreja) {
     if (x.sub) l.push(tipo === 'culto' ? `Tema: ${x.sub}` : x.sub);
     if (x.quando || x.hora) l.push(`🗓 ${[x.quando, x.hora].filter(Boolean).join(', às ')}`);
     if (tipo === 'culto' && c.pessoa) l.push(`🎤 Com ${c.pessoa}`);
-    l.push('', tipo === 'culto' ? 'Chame a família e os amigos. Esperamos por você!' : 'Compartilhe com quem precisa saber.');
+    l.push('', tipo === 'culto' ? nicho.convite : 'Compartilhe com quem precisa saber.');
   }
-  const local = c.local || (['culto', 'agenda'].includes(tipo) ? igreja.endereco : '');
+  const local = c.local || (['culto', 'agenda', 'promocao', 'tabela'].includes(tipo) ? igreja.endereco : '');
   if (local) l.push(`📍 ${local}`);
+  if (igreja.fone && !['versiculo', 'aniversario'].includes(tipo)) l.push(`📲 WhatsApp: ${igreja.fone}`);
   const marca = semAcento(igreja.nome || '').replace(/[^a-z0-9]/g, '');
-  const extra = { culto: '#culto', versiculo: '#versiculododia', aviso: '#avisos', aniversario: '#aniversariantes', agenda: '#programacao' }[tipo];
-  l.push('', [marca && `#${marca}`, '#igreja', extra].filter(Boolean).join(' '));
+  const extra = { culto: ehIgreja ? '#culto' : '#evento', versiculo: ehIgreja ? '#versiculododia' : '#frasedodia', aviso: '#aviso', aniversario: '#aniversariantes', agenda: '#programacao', promocao: '#promocao', tabela: '' }[tipo];
+  l.push('', [marca && `#${marca}`, nicho.hashtag && `#${nicho.hashtag}`, extra].filter(Boolean).join(' '));
   return l.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
