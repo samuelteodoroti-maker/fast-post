@@ -30,6 +30,7 @@
   </section>
 
   <section class="painel" aria-label="Conteúdo da arte">
+    <label class="ramo">Ramo<select id="ramo"></select></label>
     <div class="tipos" id="tipos" role="group" aria-label="Tipo de arte"></div>
 
     <form class="rapido" id="rapido">
@@ -82,8 +83,17 @@
       <div class="par"><label>Principal<input name="cor1" type="color"></label><label>Destaque<input name="cor2" type="color"></label></div>
     </fieldset>
     <p class="erro" id="erroIgreja" role="alert"></p>
-    <div class="rodape-dlg"><button type="button" class="bt liso" id="cancelar">Cancelar</button><button type="submit" class="bt forte">Salvar perfil</button></div>
+    <div class="rodape-dlg"><button type="button" class="bt liso perigo" id="excluir" hidden>Excluir</button><button type="button" class="bt liso" id="cancelar">Cancelar</button><button type="submit" class="bt forte">Salvar perfil</button></div>
   </form>
+</dialog>
+<dialog id="dlgPerfis" aria-labelledby="perfisTitulo">
+  <div class="perfis">
+    <h2 id="perfisTitulo">Seus perfis</h2>
+    <p>Cada perfil guarda a sua logo, as suas cores e os seus textos.</p>
+    <ul id="listaPerfis"></ul>
+    <button type="button" class="bt" id="novoPerfil">Criar outro perfil</button>
+    <button type="button" class="bt liso" id="fecharPerfis">Fechar</button>
+  </div>
 </dialog>
 <dialog id="dlgNicho" aria-labelledby="nichoTitulo">
   <form method="dialog" class="nicho">

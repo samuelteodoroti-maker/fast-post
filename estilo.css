@@ -38,6 +38,18 @@ input[type=text],input[type=date],input[type=time],select,textarea{display:block
 textarea{resize:vertical;line-height:1.45}
 ::placeholder{color:var(--dica);opacity:1}
 
+.ramo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 -18px}
+.ramo select{width:auto;min-width:190px;margin:0}
+.perfis{display:grid;gap:14px;padding:22px}
+.perfis ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.perfis li{display:flex;align-items:center;gap:4px}
+.usar{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:60px;padding:8px 12px;border:1px solid var(--linha);border-radius:var(--raio);background:none;text-align:left;cursor:pointer}
+.usar[aria-pressed=true]{border-color:var(--marca);box-shadow:inset 0 0 0 1px var(--marca)}
+.usar .cor{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--linha)}
+.usar span:last-child{min-width:0}
+.usar b,.usar small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.usar small{color:var(--suave);font-size:14px}
+.bt.perigo{color:var(--erro);margin-right:auto}
 .tipos{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--linha);margin:0 -20px;padding:0 20px}
 .tipos::-webkit-scrollbar{display:none}
 .tipos button{flex:none;min-height:48px;padding:0 10px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;font-size:15px;color:var(--suave);cursor:pointer}
